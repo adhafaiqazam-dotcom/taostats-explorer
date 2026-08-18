@@ -1,0 +1,97 @@
+<!DOCTYPE html><html><head><title>Account Statement</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+        @page { size: A4 landscape; margin: 10mm; @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; color: #999; } }
+        @media print { body { -webkit-print-color-adjust: exact; } .page-break { page-break-before: always; } }
+        body { font-family: 'Roboto', sans-serif; font-size: 9pt; color: #333; margin: 0; background-color: #FFFFFF; }
+        
+        /* HEADER PAGE 1 */
+        .p1-header { display: flex; flex-direction: column; border-bottom: 3px solid #3744eb; padding-bottom: 10px; margin-bottom: 25px; }
+        .p1-logo-row { margin-bottom: 20px; }
+        .logo-img { max-height: 55px; }
+        .p1-info-row { display: flex; justify-content: space-between; align-items: flex-end; }
+        .client-box { font-size: 10pt; line-height: 1.4; }
+        .report-meta { text-align: right; font-size: 10pt; }
+        
+        /* HEADER PAGE 2 */
+        .sub-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #3744eb; padding-bottom: 10px; margin-bottom: 25px; }
+        .sub-header-title { font-size: 11pt; font-weight: bold; color: #3744eb; }
+
+        /* CONTENT */
+        .section-header { font-size: 11pt; font-weight: bold; margin-top: 10px; margin-bottom: 10px; color: #3744eb; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
+        
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 20px; }
+        thead { display: table-header-group; } tr { page-break-inside: avoid; }
+        th { background-color: #3744eb; color: white; padding: 8px 5px; text-align: left; font-size: 8pt; text-transform: uppercase; }
+        td { border-bottom: 1px solid #eee; padding: 6px 5px; vertical-align: middle; word-wrap: break-word; font-size: 8pt; }
+        
+        .text-right { text-align: right; } .bold { font-weight: 700; }
+        .group-header td { background-color: #e2e6ea; font-weight: bold; color: #495057; padding-top: 10px; }
+        .one-line { white-space: nowrap; }
+        
+        /* Specific Widths */
+        .col-asset { width: 70%; } .col-qty { width: 30%; }
+        .t-col-date { width: 12%; } .t-col-type { width: 15%; } .t-col-desc { width: 28%; } 
+        .t-col-dr { width: 15%; } .t-col-cr { width: 15%; } .t-col-bal { width: 15%; }
+        
+        .end-marker { text-align: center; margin-top: 30px; border: 1px dashed #ccc; padding: 10px; color: #999; font-style: italic; background: #fafafa; }
+        .final-disclaimer { margin-top: 50px; padding: 20px; background-color: #f8f9fa; border: 1px solid #ddd; page-break-inside: avoid; }
+        .final-disclaimer p { font-size: 8pt; color: #555; margin-bottom: 8px; margin-top: 0; }
+    </style>
+    </head><body>
+    <div class="p1-header">
+        <div class="p1-logo-row">
+            <img src="https://i.ibb.co/1f2Z65BL/EXN-letter-head.png" alt="Logo" class="logo-img">
+        </div>
+        <div class="p1-info-row">
+            <div class="client-box">
+                <div style="font-size: 12pt; font-weight: bold; margin-bottom: 5px;">SBI Ven Capital Pte. Ltd.</div>
+                Account: A-112<br>
+                9 Straits View #06-07,<br>Marina One West Tower,<br>Singapore 018937.
+            </div>
+            <div class="report-meta">
+                <div class="one-line"><strong>Statement Period:</strong> 01 Aug 2026 - 05 Aug 2026</div>
+                <div class="one-line" style="margin-top: 2px;"><strong>Generated On:</strong> 05 Aug 2026</div>
+            </div>
+        </div>
+    </div>
+    <div class="section-header">1. Portfolio Holdings</div><table><thead><tr>
+        <th class="col-asset">Asset Name</th>
+        <th class="col-qty text-right">Balance</th>
+    </tr></thead><tbody><tr class="group-header"><td colspan="2">Digital Asset</td></tr><tr>
+                <td>CC</td>
+                <td class="text-right bold">57,495,127.49491</td>
+            </tr></tbody></table><div class="page-break"></div>
+    <div class="sub-header">
+        <img src="https://i.ibb.co/1f2Z65BL/EXN-letter-head.png" alt="Logo" class="logo-img" style="max-height: 45px;">
+        <div class="sub-header-title">Account Statement - SBI Ven Capital Pte. Ltd.</div>
+    </div>
+    <div class="section-header">2. Transaction History</div><div style="margin-top: 20px; margin-bottom: 5px; font-weight: bold; background-color: #f8f9fa; padding: 5px; border-left: 4px solid #3744eb; page-break-after: avoid;">Asset: CC</div><table><thead><tr>
+                <th class="t-col-date">Date</th>
+                <th class="t-col-type">Type</th>
+                <th class="t-col-desc">Description</th>
+                <th class="t-col-dr text-right">Debit</th>
+                <th class="t-col-cr text-right">Credit</th>
+                <th class="t-col-bal text-right">Balance</th>
+            </tr></thead><tbody><tr >
+                    <td>01-Aug-2026</td>
+                    <td>Opening Balance</td>
+                    <td>-</td>
+                    <td class="text-right" style="color: #c0392b;"></td>
+                    <td class="text-right" style="color: #27ae60;">55,758,545.83491</td>
+                    <td class="text-right bold">55,758,545.83491</td>
+                </tr><tr >
+                    <td>05-Aug-2026</td>
+                    <td>Asset Deposit</td>
+                    <td>S-00014</td>
+                    <td class="text-right" style="color: #c0392b;"></td>
+                    <td class="text-right" style="color: #27ae60;">1,736,581.66</td>
+                    <td class="text-right bold">57,495,127.49491</td>
+                </tr><tr style="background-color: #f0f0f0; font-weight: bold;">
+                    <td>05-Aug-2026</td>
+                    <td>Ending Balance</td>
+                    <td>-</td>
+                    <td class="text-right" style="color: #c0392b;"></td>
+                    <td class="text-right" style="color: #27ae60;"></td>
+                    <td class="text-right bold">57,495,127.49491</td>
+                </tr></tbody></table><div class="final-disclaimer"><h4>Important Disclaimers</h4><p>Any discrepancy, error, or omission in this statement must be reported by written notification to exn-ops@exn.exchange within 5 calendar days from the date of this statement. Failure to notify within this period shall be deemed as your acceptance and confirmation that the statement is accurate and binding.</p><p>All transactions reflected in this statement are subject to applicable by-laws, regulations, market customs, and rules of the respective exchanges, clearing houses, and jurisdictions governing such transactions.</p><p>Use of your account and any services provided by EXN are governed by the EXN Terms of Service, which you acknowledge and agree to be bound by. Terms herein supplement but do not supersede those Terms of Service.</p><p>You are responsible for regularly reviewing your statement for completeness and accuracy. It is recommended that you keep adequate records of all transactions and statements for your reference and compliance purposes.</p><p>EXN shall not be liable for any loss or damage arising from postal delays, transmission errors, unauthorised access, or system interruptions affecting the delivery or receipt of statements.</p><p>All communications regarding statements or account discrepancies must be sent in writing via email to exn-ops@exn.exchange Telephone or oral communications will not be considered valid for dispute purposes.</p><p>EXN reserves the right to amend these Terms and Conditions at any time. Continued use of the account after changes constitutes acceptance of the amended terms. For any questions or clarifications concerning your statement or account activity, please contact exn-ops@exn.exchange.</p></div></body></html>

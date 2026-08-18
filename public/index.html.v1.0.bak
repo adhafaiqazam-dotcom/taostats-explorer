@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taostats Data Retriever & Explorer</title>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              teal: '#00DBBC',
+              darkTeal: '#00B399',
+              bg: '#090D16',
+              card: '#111827',
+              border: '#1F2937',
+              accent: '#8B5CF6'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- Chart.js for data visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-brand-bg text-slate-100 min-h-screen font-sans selection:bg-brand-teal selection:text-black antialiased">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-brand-bg/80 backdrop-blur-xl border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Logo & Title -->
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-teal to-brand-accent p-0.5 shadow-lg shadow-brand-teal/20">
+          <div class="w-full h-full bg-brand-bg rounded-[10px] flex items-center justify-center">
+            <svg class="w-5 h-5 text-brand-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="text-lg font-bold tracking-tight text-white">Taostats <span class="text-brand-teal">Data Explorer</span></h1>
+            <span class="px-2 py-0.5 text-[10px] font-semibold bg-brand-teal/10 text-brand-teal rounded-full border border-brand-teal/20">API v1</span>
+          </div>
+          <p class="text-xs text-slate-400">Bittensor On-Chain Data Retriever & Analytics</p>
+        </div>
+      </div>
+
+      <!-- Header Controls -->
+      <div class="flex items-center space-x-3">
+        <!-- API Key Status Indicator -->
+        <button id="apiKeySettingsBtn" class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700/60 text-xs font-medium text-slate-300 transition-all">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>API Key Active</span>
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </button>
+
+        <a href="https://docs.taostats.io/" target="_blank" rel="noopener" class="hidden sm:flex items-center space-x-1 text-xs text-slate-400 hover:text-white transition-colors px-2 py-1">
+          <span>Docs</span>
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- API Key Modal Settings -->
+  <div id="apiKeyModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center space-x-2">
+          <svg class="w-5 h-5 text-brand-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 0121 9z"/></svg>
+          <span>Taostats API Credentials</span>
+        </h3>
+        <button id="closeApiKeyModal" class="text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400">Manage your Taostats API authorization token for requests.</p>
+      
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">API Key</label>
+        <div class="relative">
+          <input type="password" id="modalApiKeyInput" value="tao-4416acd9-a9b5-4230-a15a-479ac987df6b:3c8fe956" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-brand-teal font-mono focus:outline-none focus:border-brand-teal/50 pr-10">
+          <button id="toggleModalApiKeyVisibility" class="absolute right-3 top-2.5 text-slate-400 hover:text-white">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-2 flex justify-end space-x-3">
+        <button id="resetDefaultApiKey" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white">Reset Default</button>
+        <button id="saveApiKey" class="px-4 py-2 bg-brand-teal text-black font-semibold text-xs rounded-xl hover:bg-brand-darkTeal transition-all shadow-lg shadow-brand-teal/20">Save Credentials</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    
+    <!-- Hero / Dynamic Wallet Address Search Panel -->
+    <section class="bg-gradient-to-b from-slate-900/90 to-slate-900/40 border border-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden">
+      <!-- Background subtle glow -->
+      <div class="absolute -top-24 -right-24 w-96 h-96 bg-brand-teal/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-brand-accent/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl md:text-2xl font-bold text-white tracking-tight">Retrieve Wallet On-Chain Transactions</h2>
+            <p class="text-sm text-slate-400 mt-1">Enter any Bittensor SS58 Coldkey / Hotkey address to query real-time Taostats data</p>
+          </div>
+
+          <!-- Quick Preset Wallet Buttons -->
+          <div class="flex items-center space-x-2">
+            <span class="text-xs text-slate-500 font-medium hidden sm:inline">Test Wallet:</span>
+            <button id="loadTestWalletBtn" class="px-3 py-1.5 rounded-lg bg-brand-teal/10 hover:bg-brand-teal/20 border border-brand-teal/30 text-brand-teal text-xs font-mono font-medium transition-all flex items-center space-x-1.5">
+              <span>5Df8Mr...m7sD7Nd</span>
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Wallet Input Bar -->
+        <form id="searchForm" class="space-y-4">
+          <div class="relative flex flex-col sm:flex-row items-stretch gap-3">
+            <div class="relative flex-1">
+              <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+              </div>
+              
+              <input 
+                type="text" 
+                id="walletAddressInput" 
+                value="5Df8Mr8ifF43YQbyn3arGVAyMuUuafdUoGTiyw9rGm7sD7Nd"
+                placeholder="Paste Bittensor Wallet Address (SS58 e.g. 5Df8Mr8...)" 
+                required
+                class="w-full bg-slate-950/90 border border-slate-700/80 rounded-2xl pl-12 pr-24 py-4 text-sm md:text-base font-mono text-white placeholder-slate-500 focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 transition-all shadow-inner"
+              >
+
+              <div class="absolute right-3 top-3 flex items-center space-x-1">
+                <button type="button" id="pasteWalletBtn" title="Paste from clipboard" class="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                </button>
+                <button type="button" id="clearWalletBtn" title="Clear address" class="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button 
+              type="submit" 
+              id="fetchDataBtn" 
+              class="px-8 py-4 bg-gradient-to-r from-brand-teal to-brand-darkTeal text-black font-bold text-sm md:text-base rounded-2xl hover:brightness-110 active:scale-95 transition-all shadow-xl shadow-brand-teal/20 flex items-center justify-center space-x-2 whitespace-nowrap"
+            >
+              <svg id="fetchBtnIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+              <svg id="fetchSpinner" class="w-5 h-5 animate-spin hidden" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <span id="fetchBtnText">Retrieve Data</span>
+            </button>
+          </div>
+
+          <!-- Category Module Tabs -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <div class="flex items-center space-x-1 bg-slate-950/80 p-1.5 rounded-xl border border-slate-800 text-xs">
+              <button type="button" data-tab="live_holdings" class="tab-btn active-tab px-4 py-2 rounded-lg font-semibold transition-all flex items-center space-x-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Live On-Chain Holdings</span>
+              </button>
+              <button type="button" data-tab="account_history" class="tab-btn text-slate-400 hover:text-white px-4 py-2 rounded-lg font-semibold transition-all flex items-center space-x-1.5">
+                <svg class="w-3.5 h-3.5 text-brand-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span>Daily Total Balance</span>
+              </button>
+              <button type="button" data-tab="subnet_history" class="tab-btn text-slate-400 hover:text-white px-4 py-2 rounded-lg font-semibold transition-all flex items-center space-x-1.5">
+                <svg class="w-3.5 h-3.5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                <span>Subnet Daily Balances</span>
+              </button>
+              <button type="button" data-tab="delegations" class="tab-btn text-slate-400 hover:text-white px-4 py-2 rounded-lg font-semibold transition-all">
+                Staking & Delegations (Alpha)
+              </button>
+              <button type="button" data-tab="transfers" class="tab-btn text-slate-400 hover:text-white px-4 py-2 rounded-lg font-semibold transition-all">
+                TAO Transfers
+              </button>
+              <button type="button" data-tab="extrinsics" class="tab-btn text-slate-400 hover:text-white px-4 py-2 rounded-lg font-semibold transition-all">
+                Signed Extrinsics
+              </button>
+            </div>
+
+            <!-- Page Size Selector -->
+            <div class="flex items-center space-x-2 text-xs text-slate-400">
+              <span>Rows per fetch:</span>
+              <select id="limitSelect" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-white font-medium focus:outline-none focus:border-brand-teal">
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+                <option value="200" selected>200 (All/Max)</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Live On-Chain Balance Hero Card -->
+    <section id="liveBalanceCard" class="bg-gradient-to-r from-slate-900/90 via-slate-900/70 to-slate-950/90 border border-brand-teal/30 rounded-3xl p-6 shadow-2xl backdrop-blur-xl relative overflow-hidden">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        
+        <div class="space-y-2">
+          <div class="flex items-center space-x-2">
+            <span class="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>LIVE ON-CHAIN STATE</span>
+            </span>
+            <span id="liveCreatedDate" class="text-xs text-slate-400 font-mono">Created: --</span>
+          </div>
+
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Current Live Staked Alpha Balance</span>
+            <div class="flex items-baseline space-x-3 mt-1">
+              <h2 id="liveStakedAlpha" class="text-3xl md:text-4xl font-extrabold text-brand-teal font-mono tracking-tight">-- α</h2>
+              <span id="live24hGrowth" class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 border-t lg:border-t-0 lg:border-l border-slate-800 pt-4 lg:pt-0 lg:pl-8 text-xs">
+          <div>
+            <span class="text-slate-400 font-medium">Live Staked TAO Value</span>
+            <div id="liveStakedTAO" class="text-lg font-bold text-white font-mono mt-0.5">-- TAO</div>
+          </div>
+          <div>
+            <span class="text-slate-400 font-medium">Free Coldkey TAO</span>
+            <div id="liveFreeTAO" class="text-lg font-bold text-white font-mono mt-0.5">-- TAO</div>
+          </div>
+          <div>
+            <span class="text-slate-400 font-medium">Network Rank</span>
+            <div id="liveRank" class="text-lg font-bold text-brand-teal font-mono mt-0.5">#--</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- KPI Summary Metrics Dashboard -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1: Total Records -->
+      <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 backdrop-blur-md flex items-center space-x-4">
+        <div class="p-3 bg-brand-teal/10 border border-brand-teal/20 rounded-xl text-brand-teal">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Records</p>
+          <h3 id="statTotalItems" class="text-2xl font-bold text-white font-mono mt-0.5">--</h3>
+          <p id="statSubText" class="text-[11px] text-slate-500">Fetched from Taostats</p>
+        </div>
+      </div>
+
+      <!-- KPI 2: Total Alpha Amount -->
+      <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 backdrop-blur-md flex items-center space-x-4">
+        <div class="p-3 bg-purple-500/10 border border-purple-500/20 rounded-xl text-purple-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Alpha Volume</p>
+          <h3 id="statTotalAlpha" class="text-2xl font-bold text-white font-mono mt-0.5">--</h3>
+          <p id="statAlphaSubText" class="text-[11px] text-slate-500">Gross & Net Alpha Breakdown</p>
+        </div>
+      </div>
+
+      <!-- KPI 3: Estimated USD Value -->
+      <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 backdrop-blur-md flex items-center space-x-4">
+        <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total USD Value</p>
+          <h3 id="statTotalUSD" class="text-2xl font-bold text-white font-mono mt-0.5">--</h3>
+          <p class="text-[11px] text-slate-500">Estimated value</p>
+        </div>
+      </div>
+
+      <!-- KPI 4: Active Subnets -->
+      <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 backdrop-blur-md flex items-center space-x-4">
+        <div class="p-3 bg-blue-500/10 border border-blue-500/20 rounded-xl text-blue-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Active Subnets</p>
+          <h3 id="statSubnetsCount" class="text-2xl font-bold text-white font-mono mt-0.5">--</h3>
+          <p class="text-[11px] text-slate-500">Distinct Subnet IDs</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Toolbar Panel -->
+    <section class="bg-slate-900/40 border border-slate-800 rounded-2xl p-4 md:p-5 backdrop-blur-md space-y-4">
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+        
+        <!-- Search & Filter Controls -->
+        <div class="flex flex-wrap items-center gap-3 flex-1">
+          <!-- Text Filter -->
+          <div class="relative flex-1 min-w-[200px]">
+            <input 
+              type="text" 
+              id="tableSearchInput" 
+              placeholder="Filter by hash, subnet, action, delegate..." 
+              class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-teal"
+            >
+            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+
+          <!-- Action Filter -->
+          <select id="actionFilterSelect" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-teal">
+            <option value="ALL">All Actions</option>
+            <option value="BUY">BUY (Delegate)</option>
+            <option value="SELL">SELL (Undelegate)</option>
+            <option value="DELEGATE">DELEGATE</option>
+            <option value="UNDELEGATE">UNDELEGATE</option>
+            <option value="TRANSFER_IN">Transfer In</option>
+            <option value="TRANSFER_OUT">Transfer Out</option>
+          </select>
+
+          <!-- Subnet Filter -->
+          <select id="subnetFilterSelect" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-teal">
+            <option value="ALL">All Subnets</option>
+          </select>
+
+          <!-- Delegate Filter -->
+          <select id="delegateFilterSelect" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-teal">
+            <option value="ALL">All Delegates</option>
+          </select>
+
+          <!-- Date Quick Filters -->
+          <div class="flex items-center space-x-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px]">
+            <button type="button" data-period="ALL" class="date-quick-btn active-period px-2.5 py-1 rounded-lg font-medium text-slate-300">All Time</button>
+            <button type="button" data-period="7D" class="date-quick-btn px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-white">7 Days</button>
+            <button type="button" data-period="30D" class="date-quick-btn px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-white">30 Days</button>
+          </div>
+        </div>
+
+        <!-- Action Export Buttons -->
+        <div class="flex items-center space-x-2 justify-end">
+          <button id="exportCsvBtn" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-semibold text-white transition-all flex items-center space-x-1.5">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>Export CSV</span>
+          </button>
+          <button id="exportJsonBtn" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-semibold text-white transition-all flex items-center space-x-1.5">
+            <svg class="w-4 h-4 text-brand-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>Export JSON</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Main Interactive Data Table Container -->
+    <section class="bg-slate-900/70 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl backdrop-blur-md">
+      
+      <div class="overflow-x-auto" id="tableScrollContainer">
+        <table class="w-full text-left border-collapse" id="dataTable">
+          <thead>
+            <tr class="bg-slate-950/80 border-b border-slate-800 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <th scope="col" class="px-6 py-4 cursor-pointer hover:text-white transition-colors" data-sort="timestamp">
+                <div class="flex items-center space-x-1">
+                  <span>Time</span>
+                  <svg class="w-3 h-3 sort-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                </div>
+              </th>
+              <th scope="col" class="px-6 py-4 cursor-pointer hover:text-white transition-colors" data-sort="action">
+                <div class="flex items-center space-x-1">
+                  <span>Action</span>
+                  <svg class="w-3 h-3 sort-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                </div>
+              </th>
+              <th scope="col" class="px-6 py-4 cursor-pointer hover:text-white transition-colors" data-sort="netuid">
+                <div class="flex items-center space-x-1">
+                  <span>Subnet</span>
+                  <svg class="w-3 h-3 sort-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                </div>
+              </th>
+              <th scope="col" class="px-6 py-4 cursor-pointer hover:text-white transition-colors" data-sort="delegate">
+                <div class="flex items-center space-x-1">
+                  <span>Delegate</span>
+                  <svg class="w-3 h-3 sort-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                </div>
+              </th>
+              <th scope="col" class="px-6 py-4 cursor-pointer hover:text-white transition-colors" data-sort="alpha">
+                <div class="flex items-center space-x-1">
+                  <span>Alpha</span>
+                  <svg class="w-3 h-3 sort-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+                </div>
+              </th>
+              <th scope="col" class="px-4 py-4">
+                <span>Links</span>
+              </th>
+              <th scope="col" class="px-4 py-4">
+                <span>Transaction Hash</span>
+              </th>
+              <th scope="col" class="px-4 py-4">
+                <span>Extrinsic ID</span>
+              </th>
+            </tr>
+          </thead>
+          
+          <tbody id="tableBody" class="divide-y divide-slate-800/60 text-xs font-medium text-slate-200">
+            <!-- Table Rows dynamically generated here -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Table Empty / Loading State Overlay -->
+      <div id="tableStatusOverlay" class="py-16 text-center space-y-3">
+        <div class="inline-flex p-4 rounded-full bg-slate-800/50 text-slate-400">
+          <svg class="w-8 h-8 animate-pulse text-brand-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+        <p id="overlayMessage" class="text-sm font-medium text-slate-400">Click "Retrieve Data" to load wallet transactions</p>
+      </div>
+
+      <!-- Pagination Footer -->
+      <div class="bg-slate-950/80 border-t border-slate-800 px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-xs text-slate-400">
+          Showing <span id="pageStart" class="font-bold text-white">0</span> to <span id="pageEnd" class="font-bold text-white">0</span> of <span id="totalItemsCount" class="font-bold text-white">0</span> entries
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <button id="prevPageBtn" disabled class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-slate-400 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700 hover:text-white text-xs font-semibold transition-all">
+            Previous
+          </button>
+          
+          <div id="pageNumbers" class="flex items-center space-x-1 text-xs font-mono">
+            <!-- Dynamic page numbers -->
+          </div>
+
+          <button id="nextPageBtn" disabled class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-slate-400 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700 hover:text-white text-xs font-semibold transition-all">
+            Next
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Visual Analytics Timeline Chart -->
+    <section class="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 backdrop-blur-md space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center space-x-2">
+          <svg class="w-5 h-5 text-brand-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+          <span>Alpha Staking & Transaction Activity Timeline</span>
+        </h3>
+        <span class="text-xs text-slate-400">Volume over time</span>
+      </div>
+
+      <div class="h-64 w-full relative">
+        <canvas id="timelineChart"></canvas>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 py-8 text-center text-xs text-slate-500 space-y-2">
+    <p>Powered by <a href="https://taostats.io" target="_blank" class="text-brand-teal hover:underline font-semibold">Taostats API</a> for Bittensor Network</p>
+    <p class="font-mono text-[11px] text-slate-600">Built with HTML5, Vanilla JavaScript, TailwindCSS & Chart.js</p>
+  </footer>
+
+  <!-- Application Logic -->
+  <script src="app.js?v=20260730_v19"></script>
+</body>
+</html>

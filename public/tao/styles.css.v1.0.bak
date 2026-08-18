@@ -1,0 +1,115 @@
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #090D16;
+}
+::-webkit-scrollbar-thumb {
+  background: #1F2937;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #00DBBC;
+}
+
+/* Table scroll container - bigger scrollbar + grab to scroll */
+#tableScrollContainer::-webkit-scrollbar {
+  height: 12px;
+}
+#tableScrollContainer::-webkit-scrollbar-track {
+  background: #0F172A;
+  border-radius: 6px;
+}
+#tableScrollContainer::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #1E293B, #334155);
+  border-radius: 6px;
+  border: 2px solid #0F172A;
+}
+#tableScrollContainer::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(90deg, #00DBBC, #0EA5E9);
+}
+#tableScrollContainer {
+  cursor: grab;
+  scrollbar-width: auto;
+  scrollbar-color: #334155 #0F172A;
+}
+#tableScrollContainer.grabbing {
+  cursor: grabbing;
+  user-select: none;
+}
+#tableScrollContainer td,
+#tableScrollContainer td * {
+  cursor: text;
+}
+
+/* Active tab styling */
+.active-tab {
+  background-color: #00DBBC !important;
+  color: #000000 !important;
+  box-shadow: 0 4px 14px 0 rgba(0, 219, 188, 0.25);
+}
+
+.active-period {
+  background-color: #1F2937 !important;
+  color: #FFFFFF !important;
+}
+
+/* Row Hover Glow Effect */
+#tableBody tr {
+  transition: all 0.15s ease-in-out;
+}
+#tableBody tr:hover {
+  background-color: rgba(15, 23, 42, 0.7);
+}
+
+/* Tooltip animation */
+.tooltip {
+  position: relative;
+}
+.tooltip .tooltiptext {
+  visibility: hidden;
+  width: max-content;
+  background-color: #1E293B;
+  color: #fff;
+  text-align: center;
+  border-radius: 6px;
+  padding: 4px 8px;
+  position: absolute;
+  z-index: 50;
+  bottom: 125%;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.2s;
+  font-size: 10px;
+  border: 1px solid #334155;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+}
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Action Badges */
+.badge-delegate {
+  background-color: rgba(16, 185, 129, 0.12);
+  color: #34D399;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+.badge-undelegate {
+  background-color: rgba(239, 68, 68, 0.12);
+  color: #F87171;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+.badge-transfer {
+  background-color: rgba(59, 130, 246, 0.12);
+  color: #60A5FA;
+  border: 1px solid rgba(59, 130, 246, 0.25);
+}
+.badge-extrinsic {
+  background-color: rgba(168, 85, 247, 0.12);
+  color: #C084FC;
+  border: 1px solid rgba(168, 85, 247, 0.25);
+}

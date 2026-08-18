@@ -1,0 +1,26 @@
+{
+    "files": {
+        "assets": "holdings_SBI.csv",
+        "transactions": "transactions_SBI.csv",
+        "output": "Quantity_Statement.html"
+    },
+    "branding": {
+        "logo_url": "https://i.ibb.co/1f2Z65BL/EXN-letter-head.png",
+        "company_name": "LabyrinthX Digital Technologies Limited",
+        "primary_color": "#3744eb",
+        "background_color": "#FFFFFF"
+    },
+    "client_details": {
+        "name": "SBI Ven Capital Pte. Ltd.",
+        "account_number": "A-112",
+        "address_lines": [
+            "9 Straits View #06-07,",
+            "Marina One West Tower,",
+            "Singapore 018937."
+        ]
+    },
+    "dates": {
+        "period": "01 Aug 2026 - 05 Aug 2026",
+        "generated": "05 Aug 2026"
+    }
+}

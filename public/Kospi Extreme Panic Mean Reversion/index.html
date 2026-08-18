@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Extreme Panic Mean Reversion backtest dashboard — multi-index equity analysis for KOSPI, THD, STOXX 50, and S&P 500 using Williams Vix Fix and drawdown filters.">
+  <title>Extreme Panic Mean Reversion — Backtest Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <!-- chartjs-plugin-annotation for threshold lines -->
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+</head>
+<body>
+
+<div class="dashboard" id="app">
+
+  <!-- ═══ Loading State ═══ -->
+  <div id="loading" class="loading-overlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Loading backtest results…</div>
+  </div>
+
+  <!-- ═══ Dashboard Content (hidden until data loads) ═══ -->
+  <div id="dashboard-content" style="display:none;">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-top">
+        <div class="header-title">
+          <div class="header-icon">⚡</div>
+          <div>
+            <h1>Extreme Panic Mean Reversion</h1>
+            <div class="header-subtitle">Multi-Index Backtest Dashboard</div>
+          </div>
+        </div>
+        <div class="header-badges">
+          <span class="badge badge-strategy"><span class="badge-dot"></span> Mean Reversion</span>
+          <span class="badge badge-long">▲ Long Only</span>
+          <span class="badge badge-version">v1.0.0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Parameters -->
+    <div class="params-box" id="params-box"></div>
+
+    <!-- Index Tabs -->
+    <div class="tabs-container">
+      <div class="tabs" id="index-tabs"></div>
+    </div>
+
+    <!-- ═══ Single Index Section ═══ -->
+    <div id="index-section">
+      <!-- KPI Cards -->
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <!-- Charts -->
+      <div id="charts-area"></div>
+
+      <!-- Trade Log Table -->
+      <div class="table-card animate-in">
+        <div class="table-header">
+          <span class="table-title">📋 Trade Log</span>
+          <span class="table-count" id="trade-count">0 trades</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Entry Date</th>
+                <th>Exit Date</th>
+                <th>Entry Price</th>
+                <th>Exit Price</th>
+                <th>PnL ($)</th>
+                <th>Return (%)</th>
+                <th>Hold</th>
+                <th>Scale</th>
+              </tr>
+            </thead>
+            <tbody id="trade-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Cross-Index Comparison Section ═══ -->
+    <div id="comparison-section" style="display:none;">
+      <div class="comparison-grid" id="comparison-grid"></div>
+      <div id="comparison-charts"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="dashboard.js"></script>
+</body>
+</html>
